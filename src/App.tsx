@@ -808,7 +808,7 @@ generations to come.
           </Link>
         </section>
 
-        <section className="reviews section-pad">
+        <section className="reviews section-pad" id="reviews">
           <h2 data-reveal>What Scientists Say?</h2>
           <div className="review-grid">
             {reviews.map((review, idx) => (

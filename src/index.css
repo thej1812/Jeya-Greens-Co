@@ -1148,10 +1148,10 @@ left: calc(var(--cx) - 14% - .02 * var(--bw));  width: var(--bw); max-width: non
 
 .contact-hero { text-align: center; }
 .contact-eyebrow { font-weight: 700; font-size: clamp(12px, 1vw, 18px); letter-spacing: .14em; text-transform: uppercase; }
-.contact-hero h1 { margin-top: clamp(18px, 2vw, 30px); font-family: var(--serif); font-size: clamp(54px, 9vw, 176px); font-weight: 400; line-height: .9; letter-spacing: -.03em; color: var(--green); }
+.contact-hero h1 {  font-family: var(--serif); font-size: clamp(54px, 9vw, 176px); font-weight: 400; line-height: .9; letter-spacing: -.03em; color: var(--green); }
 .contact-sub { margin-top: clamp(8px, 1vw, 16px); font-size: clamp(16px, 1.6vw, 28px); }
 
-.contact-card { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); margin-top: clamp(32px, 3vw, 56px); padding: clamp(24px, 3.4vw, 64px); border: 1px solid rgba(0,123,95,.2); border-radius: clamp(24px, 3vw, 48px); background: #fffff4; }
+.contact-card { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); margin-top: clamp(32px, 3vw, 56px); padding: clamp(24px, 3.4vw, 64px); border: 1px solid rgba(0,123,95,.2); border-radius: clamp(24px, 3vw, 48px);  }
 .contact-card h2 { font-size: clamp(40px, 4.6vw, 84px); line-height: .95; letter-spacing: -.03em; }
 .contact-lead { margin-top: clamp(14px, 1.4vw, 24px); max-width: 560px; color: var(--ink); font-size: clamp(16px, 1.45vw, 26px); line-height: 1.45; }
 

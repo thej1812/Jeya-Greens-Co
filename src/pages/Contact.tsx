@@ -1,6 +1,11 @@
-import { FormEvent, useState } from "react"
+
+import { FormEvent, useState, useLayoutEffect, useRef } from "react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Menu from "../components/Menu"
 import { sendContactEnquiry, ContactError } from "../services/api"
+
+gsap.registerPlugin(ScrollTrigger)
 
 /* ---- Edit your real business details here ---- */
 const CONTACT = {
@@ -8,8 +13,8 @@ const CONTACT = {
   email: "jeyagreensandco@gmail.com",
   address: "112/1A Vadanathampatti road,Ariyanayagipuram,Tenkasi 627862.",
   hours: "Mon–Sat: 8:30 AM – 6:30 PM",
-  whatsapp: "https://wa.me/message/42C3YMALFQRKF1", // + your number
-  instagram: "https://www.instagram.com/jeyagreens/", // + your handle
+  whatsapp: "https://wa.me/message/42C3YMALFQRKF1",
+  instagram: "https://www.instagram.com/jeyagreens/",
 }
 
 type IconName =
@@ -77,11 +82,50 @@ const FIELDS: Field[] = [
 ]
 
 export default function Contact() {
+  const root = useRef<HTMLDivElement>(null)
+
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  // Scroll reveal animation - same method as Review.jsx
+  useLayoutEffect(() => {
+    if (!root.current) return
+
+    const context = gsap.context(() => {
+      const elements = gsap.utils.toArray<HTMLElement>("[data-reveal]")
+
+      elements.forEach((element) => {
+        gsap.fromTo(
+          element,
+          {
+            y: 55,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: "power3.out",
+            immediateRender: true,
+            scrollTrigger: {
+              trigger: element,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        )
+      })
+    }, root)
+
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+
+    return () => context.revert()
+  }, [])
 
   const onChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -100,24 +144,32 @@ export default function Contact() {
   const validate = () => {
     const e: Record<string, string> = {}
     const v = (k: keyof typeof EMPTY) => values[k].trim()
+
     if (v("firstName").length < 2) e.firstName = "Please enter your first name."
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")) || v("email").length > 150)
       e.email = "Please enter a valid email address."
+
     if (v("phone") && !/^[+\d\s()-]{7,20}$/.test(v("phone")))
       e.phone = "Please enter a valid phone number."
+
     if (v("subject").length < 2) e.subject = "Please tell us what this is about."
+
     if (v("message").length < 2) e.message = "Please write a message."
     else if (v("message").length > 3000) e.message = "Message must be 3000 characters or fewer."
+
     return e
   }
 
   const submit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault()
     if (submitting) return
+
     setError(null)
     setSuccess(null)
 
     const errs = validate()
+
     if (Object.keys(errs).length) {
       setErrors(errs)
       setError("Please correct the highlighted fields.")
@@ -125,6 +177,7 @@ export default function Contact() {
     }
 
     setSubmitting(true)
+
     try {
       const confirmation = await sendContactEnquiry({
         firstName: values.firstName.trim(),
@@ -137,11 +190,14 @@ export default function Contact() {
         enquiry: values.subject.trim(),
         message: values.message.trim(),
       })
+
       setSuccess(confirmation)
       setValues(EMPTY)
+
     } catch (err) {
       if (err instanceof ContactError) {
         setError(err.message)
+
         if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
           setErrors(err.fieldErrors)
         }
@@ -158,12 +214,12 @@ export default function Contact() {
   }
 
   return (
-    <div id="contact" className="site-shell">
+    <div ref={root} id="contact" className="site-shell">
       <Menu />
 
       <main className="contact-page section-pad">
-        <header className="contact-hero">
-        
+        <header className="contact-hero" data-reveal>
+
           <h1>Let’s grow a conversation.</h1>
           <p className="contact-sub">
             From coconut goodness to everyday questions, we’d love to hear from you.
@@ -172,7 +228,7 @@ export default function Contact() {
 
         <section className="contact-card">
           {/* ---------- Left: contact information ---------- */}
-          <div className="contact-info">
+          <div className="contact-info" data-reveal>
             <h2>Contact information</h2>
             <p className="contact-lead">
               Questions about our products, orders or partnerships? We’re here to
@@ -225,7 +281,7 @@ export default function Contact() {
           </div>
 
           {/* ---------- Right: form ---------- */}
-          <form className="contact-form" onSubmit={submit} noValidate>
+          <form className="contact-form" onSubmit={submit} noValidate data-reveal>
             <h2>Send us a message</h2>
             <p className="contact-lead">
               Tell us what’s on your mind and our team will get back to you soon.
@@ -276,8 +332,6 @@ export default function Contact() {
           </form>
         </section>
       </main>
-
-    
     </div>
   )
 }
