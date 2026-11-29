@@ -612,7 +612,7 @@ left: calc(var(--cx) - 14% - .02 * var(--bw));  width: var(--bw); max-width: non
   .story-visual { height: clamp(430px, 85vw, 700px); }
   .story-note { max-width: 42vw; font-size: 13px; }
   .founder { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-  .founder img { order: 2; max-width: 420px; height: 90%; }
+  .founder img { order: 2; max-width: 420px; height: 100%; }
   .founder-label { order: 1; }
   .founder-name { order: 3; text-align: center; }
   .process-map { width: min(84vw, 680px); margin-top: 25px; }
