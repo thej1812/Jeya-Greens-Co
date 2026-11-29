@@ -1,13 +1,9 @@
 
-import { useEffect, useMemo, useRef, useState, useLayoutEffect } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Menu from "../components/Menu"
 
 import { fetchProducts, ProductItem } from "../services/api"
-
-gsap.registerPlugin(ScrollTrigger)
 
 const A = "/assets"
 
@@ -25,38 +21,10 @@ function ArrowIcon() {
 
 export default function OurProduct() {
   const categoryWrapRef = useRef<HTMLDivElement>(null)
-  const root = useRef<HTMLDivElement>(null)
 
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [products, setProducts] = useState<ProductItem[]>(defaultProducts)
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-
-  // Same scroll reveal animation as Review.jsx
-  useLayoutEffect(() => {
-    if (!root.current) return
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-        gsap.from(element, {
-          y: 55,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 86%",
-            once: true,
-          },
-        })
-      })
-    }, root)
-
-    requestAnimationFrame(() => {
-      ScrollTrigger.refresh()
-    })
-
-    return () => context.revert()
-  }, [products, selectedCategory])
 
   // Load products from backend
   useEffect(() => {
@@ -141,7 +109,7 @@ export default function OurProduct() {
     : products
 
   return (
-    <div ref={root} id="top" className="site-shell">
+    <div id="top" className="site-shell">
 
       {/* ---------- MENU ---------- */}
       <Menu />
@@ -149,11 +117,11 @@ export default function OurProduct() {
       <main>
         {/* ---------- PRODUCTS ---------- */}
         <section
-          id="products"
-          className="products section-pad our-product-page"
-          style={{ marginTop: "52px" }}
-        >
-          <div className="section-head" data-reveal>
+  id="products"
+  className="products section-pad our-product-page"
+  style={{ marginTop: "52px" }}
+>
+          <div className="section-head">
             <h2>Our Products</h2>
 
             <div className="split-wrap" ref={categoryWrapRef}>
@@ -243,7 +211,6 @@ export default function OurProduct() {
                   borderRadius: "16px",
                   margin: "20px 0",
                 }}
-                data-reveal
               >
                 <p
                   style={{
@@ -271,7 +238,6 @@ export default function OurProduct() {
                   className="product-card"
                   key={product._id || product.name}
                   style={{ display: "block", textDecoration: "none", cursor: "pointer" }}
-                  data-reveal
                 >
                   <img
                     src={
@@ -303,6 +269,7 @@ export default function OurProduct() {
           </div>
         </section>
       </main>
+
 
     </div>
   )

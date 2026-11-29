@@ -1,12 +1,8 @@
 
-import { useEffect, useState, useMemo, useRef, useLayoutEffect } from "react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { useEffect, useState, useMemo, useRef } from "react"
 import Menu from "../components/Menu"
 import Footer from "../components/Footer"
 import { fetchGallery, GalleryItem } from "../services/api"
-
-gsap.registerPlugin(ScrollTrigger)
 
 const A = "/assets"
 
@@ -58,34 +54,6 @@ export default function OurGallery() {
   const [selectedDate, setSelectedDate] = useState<string>("")
   const [filterOpen, setFilterOpen] = useState(false)
   const filterWrapRef = useRef<HTMLDivElement>(null)
-  const root = useRef<HTMLDivElement>(null)
-
-  // Same scroll reveal animation as Review.jsx
-  useLayoutEffect(() => {
-    if (!root.current) return
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-        gsap.from(element, {
-          y: 55,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 86%",
-            once: true,
-          },
-        })
-      })
-    }, root)
-
-    requestAnimationFrame(() => {
-      ScrollTrigger.refresh()
-    })
-
-    return () => context.revert()
-  }, [gallery, selectedCategory, selectedDate])
 
   // Start at the top of the page
   useEffect(() => {
@@ -99,7 +67,6 @@ export default function OurGallery() {
         setFilterOpen(false)
       }
     }
-
     document.addEventListener("mousedown", handleOutsideClick)
     return () => document.removeEventListener("mousedown", handleOutsideClick)
   }, [])
@@ -149,11 +116,9 @@ export default function OurGallery() {
           return false
         }
       }
-
       if (selectedDate) {
         const rawDate = item.eventDate || item.createdAt
         if (!rawDate) return false
-
         try {
           const dateStr = new Date(rawDate).toISOString().split("T")[0]
           if (dateStr !== selectedDate) return false
@@ -161,7 +126,6 @@ export default function OurGallery() {
           return false
         }
       }
-
       return true
     })
   }, [gallery, selectedCategory, selectedDate])
@@ -181,17 +145,17 @@ export default function OurGallery() {
   }, [selectedCategory, selectedDate])
 
   return (
-    <div ref={root} id="top" className="site-shell">
+    <div id="top" className="site-shell">
       {/* ===== MENU ===== */}
       <Menu />
 
       {/* ===== GALLERY: one by one boxes ===== */}
       <main>
         <section id="gallery" className="gallery section-pad" style={{ marginTop: "52px" }}>
-          <h2 style={{ marginBottom: "20px" }} data-reveal>Our Gallery</h2>
+          <h2 style={{ marginBottom: "20px" }}>Our Gallery</h2>
 
           {/* Split Filter Button matching Our Products Category button */}
-          <div className="split-wrap" ref={filterWrapRef} style={{ margin: "4px auto clamp(24px, 3vw, 42px)" }} data-reveal>
+          <div className="split-wrap" ref={filterWrapRef} style={{ margin: "4px auto clamp(24px, 3vw, 42px)" }}>
             <div className={`split-button ${filterOpen ? "is-open" : ""}`}>
               <button
                 className="split-main"
@@ -284,7 +248,7 @@ export default function OurGallery() {
             </div>
           </div>
 
-          <p className="gallery-desc" data-reveal>
+          <p className="gallery-desc">
             Explore fresh market moments, genuine conversations and a process
             that brings goodness closer to you.
           </p>
@@ -298,7 +262,6 @@ export default function OurGallery() {
                 borderRadius: "16px",
                 margin: "24px 0",
               }}
-              data-reveal
             >
               <p style={{ color: "var(--ink)", fontSize: "18px", fontWeight: 600, marginBottom: "14px" }}>
                 No events found matching your filter.
@@ -332,7 +295,6 @@ export default function OurGallery() {
                   style={{ marginTop: 0, marginBottom: "2rem" }}
                   className="gallery-panel"
                   key={item._id || item.image}
-                  data-reveal
                 >
                   {/* Left Column: Category Label, Prominent Title, Detailed Description */}
                   <div className="gallery-panel-text">

@@ -242,7 +242,7 @@ export default function Footer() {
         <div className="footer-links">
           <div>
             <strong>Quick Links</strong>
-            <a href="/our-products">Products</a>
+            <a href="/our-product">Products</a>
             <a href="/about-us">About Us</a>
             <a href="/gallery">Gallery</a>
             <a href="/reviews">Testimonials</a>
