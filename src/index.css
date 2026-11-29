@@ -324,8 +324,8 @@ h2 { font-family: var(--serif); font-size: clamp(52px, 8.5vw, 160px); font-weigh
 .founder { position: relative; display: grid; grid-template-columns: 1fr minmax(280px, 560px) 1fr; align-items: center; gap: 25px; padding-inline: clamp(24px, 5.7vw, 145px); }
 .founder img {
   width: 100%;
-  height: 70%;
-  object-fit: cover;
+  height: 100%;
+  object-fit: fill;
   filter: drop-shadow(0 35px 55px rgba(13,13,13,.18));
   transform: rotate(-6deg);
 }

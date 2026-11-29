@@ -678,7 +678,7 @@ generations to come.
           <div className="founder" data-reveal>
             <p className="founder-label">Founder</p>
             <img
-              src={`${A}/founder.jpeg`}
+              src={`${A}/founder.png`}
               alt="Founder of Jeya Greens as a young man"
             />
             <p className="founder-name">

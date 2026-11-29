@@ -1,11 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+import { useEffect, useState } from "react"
 import Menu from "../components/Menu"
 import Footer from "../components/Footer"
 import { fetchTestimonials, TestimonialItem } from "../services/api"
-
-gsap.registerPlugin(ScrollTrigger)
 
 const defaultReviews: (TestimonialItem | { _id?: string; name: string; text: string })[] = [
   {
@@ -26,7 +23,6 @@ const defaultReviews: (TestimonialItem | { _id?: string; name: string; text: str
 ]
 
 export default function Review() {
-  const root = useRef<HTMLDivElement>(null)
   const [reviews, setReviews] = useState<(TestimonialItem | { _id?: string; name: string; text: string })[]>(defaultReviews)
   const [loading, setLoading] = useState(false)
 
@@ -57,38 +53,15 @@ export default function Review() {
     }
   }, [])
 
-  // Scroll reveal animation
-  useLayoutEffect(() => {
-    if (!root.current) return
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-        gsap.from(element, {
-          y: 55,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 86%",
-            once: true,
-          },
-        })
-      })
-    }, root)
-
-    return () => context.revert()
-  }, [reviews])
-
   return (
-    <div ref={root} id="reviews" className="site-shell">
+    <div id="reviews" className="site-shell">
 
       {/* ===== MENU ===== */}
       <Menu />
 
       <main>
         <section className="review-page reviews section-pad" style={{ marginTop: "52px" }}>
-          <h2 data-reveal>What Scientists Say?</h2>
+          <h2>What Scientists Say?</h2>
 
           {loading && reviews.length === 0 ? (
             <div className="p-12 text-center text-gray-500">Loading reviews...</div>
@@ -97,7 +70,6 @@ export default function Review() {
               {reviews.map((review, idx) => (
                 <article
                   className="review-card-page review-card"
-                  data-reveal
                   key={(review as any)._id || review.name || idx}
                 >
                   <p>{review.text}</p>
