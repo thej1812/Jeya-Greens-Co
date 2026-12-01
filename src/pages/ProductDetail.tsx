@@ -99,17 +99,18 @@ export default function ProductDetail() {
     }
   }, [id])
 
-  // Related products (exclude current product)
+  // Related products (exclude current product, strictly match same category)
   const relatedProducts = useMemo(() => {
     if (!product) return []
-    const others = products.filter((p) => p._id !== product._id)
-    const sameCat = others.filter(
-      (p) => (p.category || p.type)?.trim().toLowerCase() === (product.category || product.type)?.trim().toLowerCase()
+    const normalizeCategory = (item: ProductItem) =>
+      (item.category || item.type || "").trim().replace(/\s+/g, " ").toLowerCase()
+
+    const currentCategory = normalizeCategory(product)
+    if (!currentCategory) return []
+
+    return products.filter(
+      (p) => p._id !== product._id && normalizeCategory(p) === currentCategory
     )
-    const otherCat = others.filter(
-      (p) => (p.category || p.type)?.trim().toLowerCase() !== (product.category || product.type)?.trim().toLowerCase()
-    )
-    return [...sameCat, ...otherCat].slice(0, 3)
   }, [products, product])
 
   if (loading) {
@@ -347,7 +348,7 @@ export default function ProductDetail() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 380px))",
                   gap: "24px",
                 }}
               >
@@ -381,7 +382,7 @@ export default function ProductDetail() {
                       <h3>{rel.name}</h3>
                     </div>
 
-                    <span className="product-index">0{index + 1}</span>
+                    <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
                   </article>
                 ))}
               </div>
