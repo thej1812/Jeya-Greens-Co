@@ -289,7 +289,7 @@ function PublicWebsite() {
           setGallery(apiGallery)
         }
         if (apiTestimonials && apiTestimonials.length > 0) {
-          setReviews(apiTestimonials)
+          setReviews(apiTestimonials.slice(0, 3))
         }
 
         // Refresh GSAP ScrollTrigger after content renders
