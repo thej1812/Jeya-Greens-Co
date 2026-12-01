@@ -815,7 +815,7 @@ generations to come.
         <section className="reviews section-pad" id="reviews">
           <h2 data-reveal>What Scientists Say?</h2>
           <div className="review-grid">
-            {reviews.map((review, idx) => (
+            {reviews.slice(0, 3).map((review, idx) => (
               <article className="review-card" data-reveal key={(review as any)._id || review.name || idx}>
                 <p>{review.text}</p>
                 <strong>From: {review.name}</strong>
