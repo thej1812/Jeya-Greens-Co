@@ -12,6 +12,8 @@ import Menu from "./components/Menu"
 import Footer from "./components/Footer"
 import Contact from "./pages/Contact"
 import ProductDetail from "./pages/ProductDetail"
+import TermsAndConditions from "./pages/TermsAndConditions"
+import PrivacyPolicy from "./pages/PrivacyPolicy"
 import {
   fetchProducts,
   fetchGallery,
@@ -189,6 +191,8 @@ export default function App() {
            <Route path="/contact" element={<Contact />} />
         <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         {/* Gallery page route: import your Gallery page, then uncomment
         <Route path="/gallery" element={<Gallery />} /> */}
         {/* Add more pages here, e.g.
