@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react"
+import { Link } from "react-router-dom"
 import gsap from "gsap"
 import { sendContactEnquiry, ContactError } from "../services/api"
 import BrandLogo from "./BrandLogo"
@@ -263,10 +264,10 @@ export default function Footer() {
         />
       </div>
       <div className="footer-bottom">
-        <p>Copyright 2026 — JEYA GREENS &amp; CO.</p>
+        <p>Copyright 2026 - JEYA GREENS &amp; CO.</p>
         <p>
-          <a href="#top">Terms of services</a>
-          <a href="#top">Privacy Policy</a>
+          <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+          <Link to="/privacy-policy">Privacy Policy</Link>
         </p>
       </div>
     </footer>
