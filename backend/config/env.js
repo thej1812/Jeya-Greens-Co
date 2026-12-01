@@ -35,8 +35,18 @@ export function assertEnv() {
   }
 }
 
-const PRODUCTION_ORIGINS = ["https://jeya-greens-co.vercel.app"]
-const LOCAL_ORIGINS = ["http://localhost:8443", "http://localhost:5173", "http://localhost:3000"]
+const PRODUCTION_ORIGINS = [
+  "https://www.jeyagreensandco.in",
+  "https://jeyagreensandco.in",
+  "https://jeya-greens-co.vercel.app",
+]
+const LOCAL_ORIGINS = [
+  "http://localhost:8443",
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://127.0.0.1:8443",
+  "http://127.0.0.1:5173",
+]
 
 const parseOrigins = (value) => {
   const defaults = [...PRODUCTION_ORIGINS, ...LOCAL_ORIGINS]
