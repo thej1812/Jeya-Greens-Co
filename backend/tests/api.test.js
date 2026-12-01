@@ -577,6 +577,96 @@ describe("Coconut API Integration Tests (Native HTTP via Named Pipe)", () => {
     assert.equal(res.headers["access-control-allow-origin"], undefined)
   })
 
+  it("OPTIONS /api/auth/login preflight should allow custom domains and localhost:5173", async () => {
+    const allowedOrigins = [
+      "https://www.jeyagreensandco.in",
+      "https://jeyagreensandco.in",
+      "http://localhost:5173",
+    ]
+
+    for (const origin of allowedOrigins) {
+      const res = await apiRequest({
+        method: "OPTIONS",
+        path: "/api/auth/login",
+        headers: {
+          Origin: origin,
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "Content-Type,Authorization",
+        },
+      })
+      assert.equal(res.status, 204)
+      assert.equal(res.headers["access-control-allow-origin"], origin)
+      assert.equal(res.headers["access-control-allow-credentials"], "true")
+      assert.ok(res.headers["access-control-allow-methods"]?.includes("POST"))
+      assert.ok(res.headers["access-control-allow-methods"]?.includes("OPTIONS"))
+      assert.ok(res.headers["access-control-allow-headers"]?.includes("Content-Type"))
+      assert.ok(res.headers["access-control-allow-headers"]?.includes("Authorization"))
+    }
+  })
+
+  it("OPTIONS /api/auth/me preflight should succeed with 204 for https://www.jeyagreensandco.in", async () => {
+    const res = await apiRequest({
+      method: "OPTIONS",
+      path: "/api/auth/me",
+      headers: {
+        Origin: "https://www.jeyagreensandco.in",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "Authorization",
+      },
+    })
+    assert.equal(res.status, 204)
+    assert.equal(res.headers["access-control-allow-origin"], "https://www.jeyagreensandco.in")
+    assert.equal(res.headers["access-control-allow-credentials"], "true")
+  })
+
+  it("POST /api/auth/login and GET /api/auth/me should work with CORS credentials from custom domain", async () => {
+    const loginRes = await apiRequest({
+      method: "POST",
+      path: "/api/auth/login",
+      headers: {
+        Origin: "https://www.jeyagreensandco.in",
+        "x-forwarded-proto": "https",
+      },
+      body: { username: "testadmin", password: "testpassword123" },
+    })
+    assert.equal(loginRes.status, 200)
+    assert.equal(loginRes.headers["access-control-allow-origin"], "https://www.jeyagreensandco.in")
+    assert.equal(loginRes.headers["access-control-allow-credentials"], "true")
+
+    const setCookieHeader = loginRes.headers["set-cookie"]?.[0] || ""
+    assert.match(setCookieHeader, /adminToken=/)
+    assert.match(setCookieHeader, /HttpOnly/i)
+    assert.match(setCookieHeader, /SameSite=None/i)
+    assert.match(setCookieHeader, /Secure/i)
+
+    const cookiePair = setCookieHeader.split(";")[0]
+    const meWithCookie = await apiRequest({
+      method: "GET",
+      path: "/api/auth/me",
+      headers: {
+        Origin: "https://www.jeyagreensandco.in",
+        Cookie: cookiePair,
+      },
+    })
+    assert.equal(meWithCookie.status, 200)
+    assert.equal(meWithCookie.headers["access-control-allow-origin"], "https://www.jeyagreensandco.in")
+    assert.equal(meWithCookie.headers["access-control-allow-credentials"], "true")
+
+    // Also verify stale cookie does not block a valid Bearer token
+    const loginBody = await loginRes.json()
+    const meWithStaleCookieAndBearer = await apiRequest({
+      method: "GET",
+      path: "/api/auth/me",
+      headers: {
+        Origin: "https://jeyagreensandco.in",
+        Cookie: "adminToken=invalid.stale.token",
+        Authorization: `Bearer ${loginBody.data.token}`,
+      },
+    })
+    assert.equal(meWithStaleCookieAndBearer.status, 200)
+    assert.equal(meWithStaleCookieAndBearer.headers["access-control-allow-origin"], "https://jeyagreensandco.in")
+  })
+
   it("GET /api/testimonials should return 200 and testimonials array", async () => {
     const res = await apiRequest({ method: "GET", path: "/api/testimonials" })
     assert.equal(res.status, 200)
