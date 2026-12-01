@@ -24,34 +24,35 @@ export function createApp() {
   // HTTP security headers
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }))
 
-  // CORS configuration
-  app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow requests without Origin (curl, server-to-server, health checks)
-        if (!origin) return callback(null, true)
+  // CORS configuration (must run before cookie parser, body parser, and routes)
+  const corsOptions = {
+    origin(origin, callback) {
+      // Allow requests without Origin (curl, server-to-server, health checks)
+      if (!origin) return callback(null, true)
 
-        const normalizedOrigin = origin.trim().replace(/\/+$/, "")
+      const normalizedOrigin = origin.trim().replace(/\/+$/, "").toLowerCase()
 
-        const isAllowed =
-          config.clientOrigins.includes(normalizedOrigin) ||
-          normalizedOrigin === "https://jeya-greens-co.vercel.app" ||
-          /^https:\/\/jeya-greens-co(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalizedOrigin) ||
-          (!config.isProduction && /^http:\/\/localhost(:\d+)?$/.test(normalizedOrigin))
+      const isAllowed =
+        config.clientOrigins.some((allowed) => allowed.toLowerCase() === normalizedOrigin) ||
+        /^https:\/\/(www\.)?jeyagreensandco\.in$/i.test(normalizedOrigin) ||
+        /^https:\/\/jeya-greens-co(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalizedOrigin) ||
+        (!config.isProduction && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin))
 
-        if (isAllowed) {
-          return callback(null, true)
-        }
-        callback(new AppError(`Origin ${origin} not allowed by CORS.`, 403))
-      },
-      credentials: true,
-      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-      exposedHeaders: ["Set-Cookie"],
-      maxAge: 600,
-      optionsSuccessStatus: 204,
-    }),
-  )
+      if (isAllowed) {
+        return callback(null, true)
+      }
+      callback(new AppError(`Origin ${origin} not allowed by CORS.`, 403))
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+    exposedHeaders: ["Set-Cookie"],
+    maxAge: 600,
+    optionsSuccessStatus: 204,
+  }
+
+  app.use(cors(corsOptions))
+  app.options("/{*splat}", cors(corsOptions))
 
   app.use(cookieParser)
   app.use(express.json({ limit: "100kb" }))
