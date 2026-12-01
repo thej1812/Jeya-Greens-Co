@@ -3,8 +3,16 @@
  * Handles product, gallery, authentication, and admin endpoints.
  */
 
+const DEFAULT_PRODUCTION_API_URL = "https://jeya-greens-co.onrender.com/api"
+const DEFAULT_LOCAL_API_URL = "http://localhost:5000/api"
+
 function resolveApiBase(): string {
-  const envUrl = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").trim().replace(/\/+$/, "")
+  const configured = import.meta.env.VITE_API_URL?.trim()
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  const fallback = isLocalHost ? DEFAULT_LOCAL_API_URL : DEFAULT_PRODUCTION_API_URL
+  const envUrl = (configured || fallback).replace(/\/+$/, "")
   return envUrl.endsWith("/api") ? envUrl : `${envUrl}/api`
 }
 
