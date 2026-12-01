@@ -39,6 +39,21 @@ export async function ensureAdminInitialized() {
   }
 }
 
+function getCookieOptions(req) {
+  const forwardedProto = String(req.headers?.["x-forwarded-proto"] || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+  const isHttps = config.isProduction || Boolean(req.secure) || forwardedProto === "https"
+
+  return {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? "none" : "lax",
+    path: "/",
+  }
+}
+
 export async function login(req, res) {
   const username = typeof req.body?.username === "string" ? req.body.username.trim().toLowerCase() : ""
   const password = typeof req.body?.password === "string" ? req.body.password : ""
@@ -78,11 +93,8 @@ export async function login(req, res) {
 
   // Secure HttpOnly cookie
   res.cookie("adminToken", token, {
-    httpOnly: true,
-    secure: config.isProduction,
-    sameSite: config.isProduction ? "none" : "lax",
+    ...getCookieOptions(req),
     maxAge: 24 * 60 * 60 * 1000, // 24 hours
-    path: "/",
   })
 
   res.json({
@@ -102,12 +114,7 @@ export function getMe(req, res) {
   })
 }
 
-export function logout(_req, res) {
-  res.clearCookie("adminToken", {
-    httpOnly: true,
-    secure: config.isProduction,
-    sameSite: config.isProduction ? "none" : "lax",
-    path: "/",
-  })
+export function logout(req, res) {
+  res.clearCookie("adminToken", getCookieOptions(req))
   res.json({ success: true, message: "Logged out successfully." })
 }
